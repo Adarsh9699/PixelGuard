@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PixelGuard Result</title>
+</head>
+<body>
+    <h2>{{ message }}</h2>
+
+    {% if filename %}
+        <p>
+            <a href="{{ url_for('static', filename='output/output.png') }}" download>Click here to download the stego image</a>
+
+        </p>
+       <img src="{{ url_for('static', filename='output/output.png') }}" alt="Stego Image">
+
+    {% endif %}
+</body>
+</html>
+

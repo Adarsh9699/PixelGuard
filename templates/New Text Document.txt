@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Success</title>
+</head>
+<body>
+    <h2>✅ <b>Secret successfully hidden!</b></h2>
+    <p><b>Output Image:</b></p>
+    <img src="{{ url_for('static', filename='output/' + output_filename) }}" alt="Stego Image" width="300"><br><br>
+
+    <!-- ✅ DOWNLOAD BUTTON -->
+    <a href="{{ url_for('static', filename='output/' + output_filename) }}" download>
+        <button>📥 Download Image</button>
+    </a>
+    <br><br>
+
+    <a href="{{ url_for('index') }}">Go back</a>
+</body>
+</html>

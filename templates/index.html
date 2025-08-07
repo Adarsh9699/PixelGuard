@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PixelGuard - Hide & Extract</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background: linear-gradient(to right, #1f1c2c, #928dab);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      padding-top: 40px;
+    }
+
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      animation: fadeInUp 1s ease-in;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-label {
+      font-weight: bold;
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+
+    .btn {
+      font-weight: bold;
+    }
+
+    .form-text {
+      font-size: 0.9rem;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #4CAF50;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1 class="title">🛡️ PixelGuard: Secure Steganography</h1>
+
+  <div class="row g-4">
+    <!-- 🔐 Hide Message Section -->
+    <div class="col-md-6">
+      <div class="form-container">
+        <h4>🔐 Hide Message</h4>
+        <form id="hideForm" action="/hide" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Upload Image</label>
+            <input type="file" name="image" accept="image/png, image/jpeg" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Secret Message</label>
+            <textarea name="message" class="form-control" rows="4" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" id="password" required />
+            <small id="passwordStrength" class="form-text text-muted mt-1"></small>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">Hide Message</button>
+        </form>
+
+        {% if download_url %}
+        <div class="alert alert-success mt-3">
+          ✅ Stego image created. <a href="{{ download_url }}" class="btn btn-light btn-sm">Download</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 🕵️ Extract Message Section -->
+    <div class="col-md-6">
+      <div class="form-container">
+        <h4>🕵️ Extract Message</h4>
+        <form id="extractForm" action="/extract" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Upload Stego Image</label>
+            <input type="file" name="stego_image" accept="image/png, image/jpeg" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" required />
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100">Extract Message</button>
+        </form>
+
+        {% if secret_message %}
+        <div class="alert alert-info mt-3">
+          🔓 <strong>Extracted Message:</strong><br />
+          {{ secret_message }}
+
+       {% elif no_message %}
+      <div class="alert alert-danger mt-3">
+       ❗ This image does not contain any hidden message.
+  
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<!-- Loader -->
+<div id="loader" style="display: none;">
+  <div class="spinner"></div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JS Scripts -->
+<script>
+  function checkPasswordStrength(password) {
+    const strengthDisplay = document.getElementById("passwordStrength");
+    const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$/;
+    const mediumRegex = /^(?=.*[a-zA-Z])(?=.*\d).{6,}$/;
+
+    if (strongRegex.test(password)) {
+      strengthDisplay.textContent = "Strong password 💪";
+      strengthDisplay.className = "form-text text-success";
+    } else if (mediumRegex.test(password)) {
+      strengthDisplay.textContent = "Medium password 🟡";
+      strengthDisplay.className = "form-text text-warning";
+    } else {
+      strengthDisplay.textContent = "Weak password ❌";
+      strengthDisplay.className = "form-text text-danger";
+    }
+  }
+
+  document.getElementById("password").addEventListener("input", function () {
+    checkPasswordStrength(this.value);
+  });
+
+  const hideForm = document.getElementById('hideForm');
+  const extractForm = document.getElementById('extractForm');
+  const loader = document.getElementById('loader');
+
+  if (hideForm) {
+    hideForm.addEventListener('submit', () => {
+      loader.style.display = 'flex';
+    });
+  }
+
+  if (extractForm) {
+    extractForm.addEventListener('submit', () => {
+      loader.style.display = 'flex';
+    });
+  }
+</script>
+
+</body>
+</html>
